@@ -1,0 +1,74 @@
+---
+import type { HpnaEvent } from '../data/events';
+interface Props { event: HpnaEvent }
+const { event } = Astro.props;
+const d = new Date(event.start);
+const tz = 'America/Los_Angeles';
+const month = d.toLocaleString('en-US', { month: 'short', timeZone: tz });
+const day = d.toLocaleString('en-US', { day: 'numeric', timeZone: tz });
+const weekday = d.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: tz });
+const time = event.timeLabel ?? d.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+const mapUrl = event.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.address)}` : undefined;
+---
+
+<article class="event" data-start={event.start}>
+  <div class="event-date" aria-hidden="true">
+    <span class="event-month">{month}</span>
+    <span class="event-day">{day}</span>
+  </div>
+  <div class="event-body">
+    <h3>{event.title}</h3>
+    <p class="event-when">{weekday}{time && ` · ${time}`}</p>
+    <p class="event-where">
+      {event.location}
+      {event.address && event.address !== event.location && <span class="event-addr">{event.address}</span>}
+    </p>
+    {event.description && <p class="event-desc">{event.description}</p>}
+    <div class="event-links">
+      {mapUrl && <a href={mapUrl} target="_blank" rel="noopener">Get directions</a>}
+      {event.link && <a href={event.link}>Read the announcement</a>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .event {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 84px;
+    border-radius: 6px;
+    background: var(--green);
+    color: var(--white);
+  }
+  .event-month { text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.14em; color: #cfe0d1; font-weight: 600; }
+  .event-day { font-family: var(--serif); font-size: 2.3rem; font-weight: 600; line-height: 1; }
+  .event h3 { margin-bottom: 0.25rem; }
+  .event p { margin: 0 0 0.35rem; }
+  .event-when { font-weight: 600; color: var(--green); }
+  .event-addr { display: block; color: var(--muted); font-size: 0.95rem; }
+  .event-desc { color: var(--muted); }
+  .event-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 0.6rem; font-weight: 600; font-size: 0.95rem; }
+  @media (max-width: 520px) {
+    .event { grid-template-columns: 1fr; gap: 1rem; }
+    .event-date { flex-direction: row; gap: 0.5rem; width: auto; height: auto; padding: 0.4rem 0.9rem; justify-self: start; }
+    .event-day { font-size: 1.4rem; }
+  }
+</style>
+
+<style>
+  :global(.past) .event { background: var(--band); border-color: transparent; }
+  :global(.past) .event-date { background: #c9d3c8; color: var(--green-dark); }
+  :global(.past) .event-month { color: var(--green-dark); }
+</style>

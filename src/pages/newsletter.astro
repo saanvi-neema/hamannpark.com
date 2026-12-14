@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<Base title="Newsletter" description="The Hamann Park neighborhood newsletter.">
+  <PageHero title="Newsletter" />
+  <section class="section">
+    <div class="narrow card soon">
+      <h2>Stay tuned for our online newsletter!</h2>
+      <p class="lead">In the meantime, catch up on the latest news on our Updates page, or become a member to get announcements.</p>
+      <div class="actions">
+        <a class="btn btn--green" href="/updates/">Read updates</a>
+        <a class="btn btn--ghost" href="/join-us/">Become a member</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .soon { text-align: center; padding-block: 3rem; }
+  .soon .lead { margin: 0 auto 1.75rem; }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; }
+</style>

@@ -1,0 +1,196 @@
+---
+import '../styles/global.css';
+import { site, nav } from '../data/site';
+import { events } from '../data/events';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = 'The Hamann Park Neighborhood Association serves the Campbell and San Jose neighborhood between Moorpark Ave, Hamilton Ave, Winchester Blvd and Highway 17.' } = Astro.props;
+const fullTitle = title ? `${title} | ${site.shortName}` : site.name;
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/about/' ? path === '/about/' : path.startsWith(href));
+const year = new Date().getFullYear();
+const barEvents = events.map((e) => ({ title: e.title, start: e.start, location: e.location }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/images/logo.jpg" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/images/park-sign-group.jpg', Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="announce" data-announce hidden>
+      <div class="wrap"><a href="/events/" data-announce-text></a></div>
+    </div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img src="/images/logo.jpg" alt="Hamann Park Neighborhood Association" width="222" height="136" />
+        </a>
+
+        <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+
+        <div class="header-right" id="site-nav">
+          <div class="header-actions">
+            <a class="btn btn--sm" href="/donate/">Donate</a>
+            <a class="btn btn--sm btn--outline" href="/join-us/">Join / Renew Membership</a>
+          </div>
+          <nav aria-label="Main">
+            <ul>
+              <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+              {nav.map((item) => (
+                <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <h3>Stay informed</h3>
+          <p>Members get news, updates and announcements about the neighborhood.</p>
+          <a class="btn btn--sm footer-btn" href="/join-us/">Become a member</a>
+        </div>
+        <div>
+          <h3>Contact us</h3>
+          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>Follow us on <a href={site.facebook} rel="noopener">Facebook</a></p>
+        </div>
+        <div>
+          <h3>Pages</h3>
+          <ul>
+            <li><a href="/events/">Events</a></li>
+            <li><a href="/updates/">Updates</a></li>
+            <li><a href="/newsletter/">Newsletter</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/about/people/">People</a></li>
+            <li><a href="/donate/">Donate</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        © {year} {site.name} · {site.tagline}
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ barEvents }}>
+      (function () {
+        const now = Date.now();
+        const next = barEvents
+          .filter((e) => new Date(e.start).getTime() > now)
+          .sort((a, b) => new Date(a.start) - new Date(b.start))[0];
+        if (!next) return;
+        const d = new Date(next.start).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' });
+        document.querySelector('[data-announce-text]').textContent = `${next.title}: ${d} at ${next.location}. See details →`;
+        document.querySelector('[data-announce]').hidden = false;
+      })();
+    </script>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+      const navEl = document.getElementById('site-nav');
+      toggle?.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        toggle.textContent = open ? 'Menu' : 'Close';
+        navEl?.classList.toggle('open', !open);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: -9999px; top: 0.5rem; z-index: 100; background: var(--ink); color: var(--white); padding: 0.5rem 1rem; }
+  .skip:focus { left: 0.5rem; }
+
+  .announce { background: var(--green-dark); text-align: center; font-size: 0.92rem; padding-block: 0.5rem; }
+  .announce[hidden] { display: none; }
+  .announce a { color: var(--white); text-decoration: none; }
+  .announce a:hover { text-decoration: underline; }
+
+  .site-header { background: var(--white); border-bottom: 1px solid var(--line); position: relative; z-index: 20; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1rem; }
+  .brand img { height: 84px; width: auto; }
+
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.85rem; }
+  .header-actions { display: flex; gap: 0.5rem; }
+  .header-right ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
+  .header-right nav a {
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    color: var(--ink);
+    text-decoration: none;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid transparent;
+  }
+  .header-right nav a:hover { color: var(--green); }
+  .header-right nav a[aria-current='page'] { color: var(--green); border-bottom-color: var(--green); }
+
+  .menu-toggle {
+    display: none;
+    font: inherit;
+    font-weight: 600;
+    background: var(--white);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .brand img { height: 64px; }
+    .menu-toggle { display: block; }
+    .header-right {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 1rem;
+      padding: 0.5rem 1.25rem 1.25rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 16px rgb(0 0 0 / 0.06);
+    }
+    .header-right.open { display: flex; }
+    .header-right ul { flex-direction: column; gap: 0; }
+    .header-right nav a { display: block; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+    .header-right nav a[aria-current='page'] { border-bottom-color: var(--line); }
+    .header-actions .btn { flex: 1; text-align: center; padding-block: 0.6rem; }
+  }
+
+  .site-footer { background: var(--green-dark); color: #d8e3d9; padding-top: 3rem; font-size: 0.97rem; }
+  .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2.5rem; padding-bottom: 2.5rem; }
+  @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
+  .site-footer h3 { color: var(--white); font-size: 1.25rem; margin-bottom: 0.6rem; }
+  .site-footer p { margin-bottom: 0.6rem; max-width: 36ch; }
+  .site-footer a:not(.btn) { color: var(--white); }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1rem; }
+  .site-footer ul a { text-decoration: none; }
+  .site-footer ul a:hover { text-decoration: underline; }
+  .footer-btn { background: var(--white); color: var(--green-dark); border-color: var(--white); margin-top: 0.4rem; }
+  .footer-btn:hover { background: var(--green-light); border-color: var(--green-light); color: var(--green-dark); }
+  .footer-bottom { border-top: 1px solid rgb(255 255 255 / 0.15); padding-block: 1.25rem; font-size: 0.85rem; color: #a9bcab; }
+</style>

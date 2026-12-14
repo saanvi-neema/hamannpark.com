@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+---
+
+<Base title="About" description="About the Hamann Park Neighborhood Association and its bylaws.">
+  <PageHero title="About" intro="The Hamann Park Neighborhood Association represents residents of the neighborhood on issues of enhancement and preservation." />
+
+  <section class="section">
+    <div class="wrap about-grid">
+      <img class="photo" src="/images/cleanup-day.jpg" alt="Volunteers at a Hamann Park neighborhood clean-up day" />
+      <div>
+        <div class="articles">
+          <article>
+            <span class="num">Article I</span>
+            <h2>Name &amp; definition</h2>
+            <p>
+              The name of this Association shall be the Hamann Park Neighborhood Association. The Association is
+              located in the cities of San Jose and Campbell. Its boundaries are defined as the area enclosed by
+              Highway 17, East Hamilton Avenue, Winchester Boulevard and Moorpark Avenue.
+            </p>
+          </article>
+          <article>
+            <span class="num">Article II</span>
+            <h2>Purpose</h2>
+            <p>
+              The purpose of this Association shall be to represent its members on issues of neighborhood enhancement
+              and preservation. The Association shall focus and take appropriate action on such matters as safety,
+              traffic, parks, and recreation. The Association will serve as a vehicle for communication within the
+              neighborhood, between the Association and the cities of both Campbell and San Jose and other
+              Neighborhood Associations within this area.
+            </p>
+            <p>
+              The Association’s mission is to establish a communication network within the neighborhood and to
+              establish a set of priorities for the neighborhood and then to move forward with those defined
+              priorities.
+            </p>
+          </article>
+          <article>
+            <span class="num">Article III</span>
+            <h2>Membership</h2>
+            <p>
+              Any person who lives or owns property within the boundaries of the Hamann Park neighborhood as
+              described above is eligible for membership.
+            </p>
+            <a class="btn btn--green btn--sm" href="/join-us/">Become a member</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="wrap people-cta">
+      <div>
+        <h2>Meet the people behind HPNA</h2>
+        <p class="lead">Our coordinators are neighbors who volunteer their time to keep Hamann Park connected.</p>
+      </div>
+      <a class="btn btn--green" href="/about/people/">Meet the team →</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .about-grid > .photo { position: sticky; top: 100px; aspect-ratio: 4 / 3; }
+  @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } .about-grid > .photo { position: static; } }
+  .articles { display: grid; gap: 1.5rem; }
+  .articles article { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .articles h2 { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .articles p:last-child { margin-bottom: 0; }
+  .num { display: block; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.3rem; }
+  .people-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
+  .people-cta h2 { margin-bottom: 0.25rem; }
+  .people-cta .lead { margin: 0; }
+</style>

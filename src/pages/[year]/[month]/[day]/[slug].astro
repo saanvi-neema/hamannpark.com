@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import { getPosts, postParts, postUrl, formatDate, excerpt, type Post } from '../../../../data/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: postParts(post),
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Base title={post.data.title} description={excerpt(post, 28)}>
+  <article>
+    <header class="post-head">
+      <div class="narrow">
+        <a class="back" href="/updates/">← All updates</a>
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>{' '}
+          · by <strong>{post.data.author}</strong>
+        </p>
+      </div>
+    </header>
+    <div class="section post-body">
+      <div class="narrow">
+        <div class="prose card"><Content /></div>
+
+        <nav class="post-nav" aria-label="More posts">
+          {older ? <a class="pn" href={postUrl(older)}><small>← Previous</small>{older.data.title}</a> : <span />}
+          {newer && <a class="pn pn--next" href={postUrl(newer)}><small>Next →</small>{newer.data.title}</a>}
+        </nav>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post-head { background: var(--sand); padding-block: clamp(2.5rem, 6vw, 4rem) 2rem; }
+  .post-head h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0.75rem 0 0.5rem; }
+  .meta { font-size: 1rem; margin: 0; color: var(--muted); }
+  .meta strong { color: var(--green-700); }
+  .back { font-weight: 600; text-decoration: none; }
+  .post-body { padding-top: 2.5rem; }
+  .post-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
+  .pn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 48%;
+    text-decoration: none;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--green-900);
+  }
+  .pn small { font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sun-dark); }
+  .pn--next { text-align: right; margin-left: auto; }
+</style>

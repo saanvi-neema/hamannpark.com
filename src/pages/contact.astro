@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contact" description="Get in touch with the Hamann Park Neighborhood Association.">
+  <PageHero title="Contact" intro="Questions, ideas, or want to volunteer? We’d love to hear from you." />
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div class="contacts">
+        <div class="card contact contact--main">
+          <div>
+            <h3>General</h3>
+            <p>Our contact email is:</p>
+            <a class="big" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </div>
+        <div class="card contact">
+          <div>
+            <h3>Our president</h3>
+            <p>For other inquiries, reach out to our president, Vince Navarra, at:</p>
+            <a href="mailto:vinnysj@pacbell.net">vinnysj@pacbell.net</a><br />
+            <a href="tel:+14083968823">408-396-8823</a>
+          </div>
+        </div>
+        <div class="card contact">
+          <div>
+            <h3>Website help</h3>
+            <p>For website related questions or support, email Saanvi Neema at:</p>
+            <a href="mailto:neema.saanvi@gmail.com">neema.saanvi@gmail.com</a>
+          </div>
+        </div>
+        <p class="social">Follow us on <a href={site.facebook} rel="noopener">Facebook</a>.</p>
+      </div>
+      <img class="photo" src="/images/firefighters.jpg" alt="Local firefighters with a neighborhood volunteer at a Hamann Park event table" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-grid > .photo { aspect-ratio: 4 / 3; }
+  .contacts { display: grid; gap: 1.25rem; }
+  .contact { display: flex; gap: 1.1rem; align-items: flex-start; }
+  .contact h3 { margin-bottom: 0.25rem; }
+  .contact p { margin-bottom: 0.4rem; color: var(--muted); }
+  .contact a { font-weight: 600; word-break: break-word; }
+  .contact--main { border-left: 5px solid var(--sun); }
+  .big { font-family: var(--serif); font-size: 1.5rem; }
+  .social { color: var(--muted); margin: 0; }
+</style>

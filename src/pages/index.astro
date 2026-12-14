@@ -1,0 +1,228 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { site } from '../data/site';
+import { events } from '../data/events';
+import { getPosts } from '../data/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+const eventData = events.map((e) => ({ title: e.title, start: e.start, location: e.location, address: e.address, timeLabel: e.timeLabel, link: e.link }));
+
+const tiles = [
+  { href: '/events/', label: 'Neighborhood Events', img: '/images/park-gathering.jpg', alt: 'Neighbors gathered at tables in the park' },
+  { href: '/updates/', label: 'News & Updates', img: '/images/firefighters.jpg', alt: 'Local firefighters with a neighbor at an event table' },
+  { href: '/join-us/', label: 'Become a Member', img: '/images/cleanup-day.jpg', alt: 'Volunteers at a Hamann Park neighborhood clean-up day' },
+  { href: '/about/people/', label: 'Meet the Coordinators', img: '/images/people-jeanne.jpg', alt: 'Jeanne Navarra, a Hamann Park coordinator' },
+];
+---
+
+<Base>
+  <!-- Banner -->
+  <section class="banner">
+    <img src="/images/park-sign-group.jpg" alt="Neighbors and volunteers gathered at the Marijane Hamann Park sign" width="2000" height="1500" />
+    <div class="banner-text">
+      <div class="wrap">
+        <h1>Hamann Park Neighborhood Association</h1>
+        <p>An association rooted in community.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Welcome + next event -->
+  <section class="section">
+    <div class="wrap welcome-grid">
+      <div>
+        <h2>Welcome, neighbors</h2>
+        <p>
+          Welcome to the Hamann Park Neighborhood website! Here, you can find information about our upcoming
+          events, opportunities to donate and support our community, and read our newsletter!
+        </p>
+        <p>
+          The Hamann Park Neighborhood Association has banded together to serve the community needs of the
+          neighborhood by planning activities, educational meetings, and community events.
+        </p>
+        <p>
+          Our goal is to achieve a more informed, safer, and better connected community by working with City
+          officials, political leaders, law enforcement, and community groups.
+        </p>
+        <p class="actions">
+          <a class="btn" href="/join-us/">Become a member</a>
+          <a class="btn btn--outline" href="/about/">About us</a>
+        </p>
+      </div>
+
+      <aside class="next-event" aria-labelledby="next-heading">
+        <h3 id="next-heading">Our Next Event</h3>
+        <div data-next hidden>
+          <p class="next-title" data-next-title></p>
+          <p class="next-when" data-next-when></p>
+          <p class="next-where" data-next-where></p>
+          <p class="next-countdown" data-next-countdown></p>
+          <a href="/events/">Event details</a>
+        </div>
+        <div data-none>
+          <p>Nothing is scheduled right now. Check back soon, or see our <a href="/updates/">latest updates</a>.</p>
+          <p class="last" data-last></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Photo tiles -->
+  <section class="section section--band">
+    <div class="wrap">
+      <h2 class="center">Get Involved</h2>
+      <ul class="tiles">
+        {tiles.map((t) => (
+          <li>
+            <a href={t.href}>
+              <img src={t.img} alt={t.alt} loading="lazy" />
+              <span>{t.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Latest updates -->
+  <section class="section">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>Latest updates</h2>
+        <a href="/updates/">All updates →</a>
+      </div>
+      <ul class="post-list">
+        {posts.map((post) => <PostCard post={post} />)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Where we are -->
+  <section class="section section--band">
+    <div class="wrap map-grid">
+      <div>
+        <h2>Where we are</h2>
+        <p>
+          The Hamann Park Neighborhood Association covers the area in Campbell and San Jose bordered by Moorpark
+          Avenue to Hamilton Avenue and Winchester Boulevard to the Highway 17 boundary.
+        </p>
+        <dl class="borders">
+          <div><dt>North</dt><dd>Moorpark Avenue</dd></div>
+          <div><dt>South</dt><dd>East Hamilton Avenue</dd></div>
+          <div><dt>West</dt><dd>Winchester Boulevard</dd></div>
+          <div><dt>East</dt><dd>Highway 17</dd></div>
+        </dl>
+        <p class="muted">If you live or own property inside these borders, you can <a href="/join-us/">become a member</a>.</p>
+      </div>
+      <iframe
+        class="map"
+        title="Map of Marijane Hamann Park"
+        src="https://www.google.com/maps?q=Marijane+Hamann+Park,+San+Jose,+CA&z=14&output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+
+  <!-- Contact strip -->
+  <section class="section contact-strip">
+    <div class="wrap center">
+      <h2>Questions or ideas?</h2>
+      <p class="muted">Get in touch with us at <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ eventData }}>
+  (function () {
+    const now = Date.now();
+    const tz = 'America/Los_Angeles';
+    const sorted = eventData.slice().sort((a, b) => new Date(a.start) - new Date(b.start));
+    const next = sorted.find((e) => new Date(e.start).getTime() > now);
+    const $ = (s) => document.querySelector(s);
+
+    if (!next) {
+      const last = sorted.filter((e) => new Date(e.start).getTime() <= now).pop();
+      if (last) {
+        const d = new Date(last.start).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: tz });
+        $('[data-last]').textContent = `Our last event was ${last.title} on ${d}.`;
+      }
+      return;
+    }
+
+    const start = new Date(next.start);
+    const date = start.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz });
+    const time = next.timeLabel ?? start.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+    $('[data-next-title]').textContent = next.title;
+    $('[data-next-when]').textContent = time ? `${date} @ ${time}` : date;
+    $('[data-next-where]').textContent = next.address || next.location;
+    $('[data-none]').hidden = true;
+    $('[data-next]').hidden = false;
+
+    function tick() {
+      let s = Math.max(0, Math.floor((start.getTime() - Date.now()) / 1000));
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60);
+      $('[data-next-countdown]').textContent = `Starts in ${d} days, ${h} hours, ${m} minutes`;
+    }
+    tick();
+    setInterval(tick, 30000);
+  })();
+</script>
+
+<style>
+  .banner { position: relative; height: clamp(320px, 46vw, 620px); overflow: hidden; background: var(--green-dark); }
+  .banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 64%; }
+  .banner-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(1.75rem, 4vw, 3rem);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0.1) 60%, transparent);
+  }
+  .banner h1 { color: var(--white); margin: 0; max-width: 18ch; text-shadow: 0 1px 12px rgb(0 0 0 / 0.3); }
+  .banner p { color: #eef3ee; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 2vw, 1.35rem); margin: 0.5rem 0 0; }
+
+  .welcome-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 860px) { .welcome-grid { grid-template-columns: 1fr; } }
+  .welcome-grid p { color: #3c403d; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+  .next-event {
+    background: var(--green-light);
+    border-radius: 8px;
+    padding: 1.5rem 1.6rem;
+  }
+  .next-event h3 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+  .next-event p { margin: 0 0 0.4rem; color: #3c403d; }
+  .next-event [hidden] { display: none; }
+  .next-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 650; color: #1b1b1b !important; }
+  .next-when { font-weight: 600; }
+  .next-countdown { font-size: 0.95rem; color: var(--green) !important; margin: 0.6rem 0 0.8rem !important; }
+  .last { font-size: 0.95rem; color: var(--muted) !important; }
+
+  .tiles { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tiles a { display: block; text-decoration: none; color: var(--ink); }
+  .tiles img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; border-radius: 8px; transition: opacity 0.15s ease; }
+  .tiles a:hover img { opacity: 0.88; }
+  .tiles span { display: block; text-align: center; margin-top: 0.6rem; font-weight: 500; }
+  .tiles a:hover span { color: var(--green); text-decoration: underline; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+  .head-row h2 { margin: 0; }
+  .head-row a { font-weight: 600; }
+
+  .map-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 5vw, 3.5rem); align-items: start; }
+  @media (max-width: 860px) { .map-grid { grid-template-columns: 1fr; } }
+  .map { width: 100%; height: 380px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); }
+  .borders { margin: 1.25rem 0; }
+  .borders div { display: flex; gap: 1rem; padding-block: 0.5rem; border-bottom: 1px dotted #b9c1b7; }
+  .borders dt { width: 4rem; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 0.15rem; }
+  .borders dd { margin: 0; }
+
+  .contact-strip h2 { margin-bottom: 0.3rem; }
+  .contact-strip p { margin: 0; }
+</style>

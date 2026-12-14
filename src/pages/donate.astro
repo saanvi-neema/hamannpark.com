@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Donate" description="Support the Hamann Park Neighborhood Association.">
+  <PageHero title="Donate" intro="Donations fund our events, activities and communication. Every bit helps!" />
+
+  <section class="section">
+    <div class="wrap donate-grid">
+      <div class="card qr-card">
+        <p class="qr-label">If you would like to donate to the Hamann Park Neighborhood Association, please scan the QR code below:</p>
+        <img src="/images/donate-qr.png" alt="QR code for donating to the Hamann Park Neighborhood Association" width="1088" height="958" />
+      </div>
+      <div class="ways">
+        <div class="card">
+          <h3>Prefer to mail a check?</h3>
+          <p>You can also mail a contribution to:</p>
+          <address>Hamann Park Neighborhood Association<br />{site.mailingAddress}</address>
+        </div>
+        <div class="card thanks">
+          <h3>Thank you!</h3>
+          <p>Thank you so much for donating to the Hamann Park Neighborhood Association! Your contributions are greatly appreciated!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .donate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 3rem); align-items: start; }
+  @media (max-width: 860px) { .donate-grid { grid-template-columns: 1fr; } }
+  .qr-card { text-align: center; }
+  .qr-label { font-size: 1.1rem; font-weight: 500; }
+  .qr-card img { margin: 1rem auto 0; max-width: 420px; width: 100%; border-radius: var(--radius-sm); }
+  .ways { display: grid; gap: 1.5rem; }
+  .ways p { color: var(--muted); }
+  address { font-style: normal; font-weight: 600; font-size: 1.1rem; color: var(--green-900); }
+  .thanks { background: var(--green-900); color: var(--green-100); }
+  .thanks h3 { color: var(--white); }
+  .thanks p { color: var(--green-100); margin: 0; }
+</style>

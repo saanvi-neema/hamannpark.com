@@ -1,0 +1,14 @@
+---
+import { postUrl, formatDate, excerpt, type Post } from '../data/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+---
+
+<li class="post-row">
+  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+  <div>
+    <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+    <p>{excerpt(post)}</p>
+    <p class="by">Posted by {post.data.author}</p>
+  </div>
+</li>

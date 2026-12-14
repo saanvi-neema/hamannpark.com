@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import EventCard from '../components/EventCard.astro';
+import { events } from '../data/events';
+
+const sorted = [...events].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+---
+
+<Base title="Events" description="Upcoming and past Hamann Park neighborhood events.">
+  <PageHero title="Events" intro="Driveway gatherings, National Night Out, pizza nights and more. Come meet your neighbors!" />
+
+  <section class="section">
+    <div class="narrow">
+      <h2>Upcoming</h2>
+      <div class="list" data-upcoming>
+        {sorted.map((e) => <EventCard event={e} />)}
+      </div>
+      <div class="empty card" data-empty hidden>
+        <p><strong>Nothing on the calendar right now.</strong></p>
+        <p>New events are announced on our <a href="/updates/">Updates</a> page. Want to help plan the next one? <a href="/contact/">Get in touch</a>!</p>
+      </div>
+
+      <div class="past" data-past-wrap hidden>
+        <h2>Past events</h2>
+        <div class="list" data-past></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Sort events into upcoming/past using today's date, so the page never goes stale.
+  const upcoming = document.querySelector('[data-upcoming]')!;
+  const past = document.querySelector('[data-past]')!;
+  const now = Date.now();
+  const cards = Array.from(upcoming.querySelectorAll<HTMLElement>('[data-start]'));
+  // An event moves to "Past" 6 hours after it starts.
+  const isPast = (el: HTMLElement) => new Date(el.dataset.start!).getTime() + 6 * 3600 * 1000 < now;
+  cards.filter(isPast).reverse().forEach((el) => past.appendChild(el));
+  if (past.children.length) document.querySelector<HTMLElement>('[data-past-wrap]')!.hidden = false;
+  if (!upcoming.children.length) document.querySelector<HTMLElement>('[data-empty]')!.hidden = false;
+</script>
+
+<style>
+  .list { display: grid; gap: 1.25rem; margin-bottom: 1rem; }
+  .empty { margin-bottom: 1rem; }
+  .empty p:last-child { margin: 0; color: var(--muted); }
+  .past { margin-top: 3.5rem; }
+  .past h2 { font-size: 1.6rem; color: var(--muted); }
+</style>

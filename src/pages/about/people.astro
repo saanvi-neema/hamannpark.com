@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { people } from '../../data/people';
+---
+
+<Base title="People" description="Meet the Hamann Park Neighborhood Association coordinators.">
+  <PageHero
+    title="Meet the Hamann Park Coordinators"
+    intro="Our team of passionate residents works together to make Hamann Park a vibrant and welcoming neighborhood, keeping our community connected and informed."
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="people">
+        {people.map((p) => (
+          <li class:list={['person', { 'has-photo': p.photo }]}>
+            {p.photo && <img src={p.photo} alt={`Photo of ${p.name}`} loading="lazy" />}
+            <div>
+              <h3>{p.name}</h3>
+              <p>{p.role}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="narrow center">
+      <h2>Want to get involved?</h2>
+      <p class="muted">We are always looking for volunteers for future activities and events.</p>
+      <a class="btn" href="/contact/">Contact us</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 92px;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--green);
+    border-radius: 6px;
+  }
+  .person img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .person h3 { font-size: 1.15rem; margin: 0 0 0.1rem; }
+  .person p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+</style>

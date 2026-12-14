@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../data/posts';
+
+const posts = await getPosts();
+---
+
+<Base title="Updates" description="News, announcements and events from the Hamann Park Neighborhood Association.">
+  <PageHero
+   
+    title="Updates"
+    intro="Stay up to date with the latest news, announcements, and events from the Hamann Park Neighborhood Association!"
+  />
+  <section class="section">
+    <div class="narrow">
+      <p class="hint">Click on the title to see the full post. Thank you!</p>
+      <ul class="post-list">
+        {posts.map((post) => <PostCard post={post} />)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hint { color: var(--muted); margin-bottom: 1.5rem; }
+</style>

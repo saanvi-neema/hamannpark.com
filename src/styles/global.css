@@ -1,0 +1,157 @@
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/work-sans';
+
+:root {
+  --green: #2d5a37;
+  --green-dark: #1e3f26;
+  --green-light: #e9f0e7;
+  --band: #f1f3ef;
+  --ink: #222;
+  --muted: #5c625d;
+  --line: #dde2db;
+  --white: #fff;
+  --accent: #b5672a;
+
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --sans: 'Work Sans Variable', system-ui, sans-serif;
+  --wrap: 1140px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--white);
+  overflow-x: clip;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--green); text-underline-offset: 3px; }
+a:hover { color: var(--green-dark); }
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 650;
+  line-height: 1.2;
+  color: #1b1b1b;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
+h2 { font-size: clamp(1.65rem, 3vw, 2.15rem); }
+h3 { font-size: 1.3rem; }
+
+p { margin: 0 0 1em; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { width: min(var(--wrap), 100% - 2.5rem); margin-inline: auto; }
+.narrow { width: min(780px, 100% - 2.5rem); margin-inline: auto; }
+
+.section { padding-block: clamp(3rem, 6vw, 4.5rem); }
+.section--sand, .section--band { background: var(--band); }
+
+.eyebrow { display: none; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.65rem 1.3rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 2px solid var(--green);
+  background: var(--green);
+  color: var(--white);
+  cursor: pointer;
+}
+.btn:hover { background: var(--green-dark); border-color: var(--green-dark); color: var(--white); }
+.btn--outline, .btn--ghost { background: var(--white); color: var(--green); }
+.btn--outline:hover, .btn--ghost:hover { background: var(--green); color: var(--white); }
+.btn--sm { padding: 0.4rem 0.9rem; font-size: 0.92rem; }
+
+/* Inner page header: gray band */
+.page-hero {
+  background: var(--band);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(2.25rem, 5vw, 3.25rem);
+}
+.page-hero h1 { margin: 0; }
+.page-hero p { margin: 0.6rem 0 0; max-width: 64ch; font-size: 1.1rem; color: var(--muted); }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.photo { width: 100%; object-fit: cover; border-radius: 8px; }
+
+/* Long-form text */
+.prose { font-size: 1.1rem; }
+.prose p { margin-bottom: 1.15em; }
+
+/* Newspaper-style post list */
+.post-list { list-style: none; margin: 0; padding: 0; }
+.post-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.post-row:last-child { border-bottom: 1px solid var(--line); }
+.post-row time { font-size: 0.92rem; color: var(--accent); font-weight: 600; padding-top: 0.3rem; }
+.post-row h3 { margin-bottom: 0.35rem; }
+.post-row h3 a { color: #1b1b1b; text-decoration: none; }
+.post-row h3 a:hover { color: var(--green); text-decoration: underline; }
+.post-row p { margin: 0; color: var(--muted); }
+.post-row .by { font-size: 0.9rem; margin-top: 0.4rem; }
+@media (max-width: 600px) { .post-row { grid-template-columns: 1fr; gap: 0.25rem; } }
+
+/* Forms */
+.form { display: grid; gap: 1.1rem; }
+.field { display: grid; gap: 0.3rem; }
+.field label, .field legend { font-weight: 600; font-size: 0.95rem; }
+.req { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.field input, .field textarea {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #c3c9c1;
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+}
+.field input:focus, .field textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
+.field textarea { min-height: 130px; resize: vertical; }
+fieldset.field { border: 0; padding: 0; margin: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; padding-top: 0.2rem; }
+.choice { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.choice input { accent-color: var(--green); width: 1.05rem; height: 1.05rem; }
+.hidden { display: none; }
+
+/* Older variable names used by page styles, mapped to the current palette */
+:root {
+  --green-950: #1b1b1b;
+  --green-900: var(--green-dark);
+  --green-700: var(--green);
+  --green-500: var(--green);
+  --green-100: var(--green-light);
+  --cream: var(--white);
+  --sand: var(--band);
+  --sun: var(--green);
+  --sun-dark: var(--accent);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --shadow: none;
+}

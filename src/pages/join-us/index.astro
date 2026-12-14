@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site } from '../../data/site';
+
+const formAction = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : '';
+---
+
+<Base title="Membership" description="Become a member of, or renew your membership with, the Hamann Park Neighborhood Association.">
+  <PageHero
+   
+    title="Membership"
+    intro="If you would like to become a member or renew your membership for the Hamann Park Neighborhood Association, please fill out the form below."
+  />
+
+  <section class="section">
+    <div class="wrap join-grid">
+      <aside class="perks">
+        <h2>Why join?</h2>
+        <ul>
+          <li>Get news, updates and announcements</li>
+          <li>Hear about events like National Night Out and Driveway Gatherings first</li>
+          <li>Help shape the priorities of our neighborhood</li>
+        </ul>
+        <p class="note">Anyone who lives or owns property in the Hamann Park neighborhood is eligible.</p>
+      </aside>
+
+      <form class="form card" name="membership" method="POST" action={formAction} data-membership-form>
+        <input type="hidden" name="_subject" value="New HPNA membership form" />
+        <p class="hidden"><label>Don’t fill this out: <input name="_gotcha" tabindex="-1" autocomplete="off" /></label></p>
+
+        <div class="field">
+          <label for="name">Name <span class="req">(required)</span></label>
+          <input id="name" name="name" autocomplete="name" required />
+        </div>
+        <div class="field">
+          <label for="address">Address <span class="req">(required)</span></label>
+          <input id="address" name="address" autocomplete="street-address" required />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="email">Email <span class="req">(required)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>Membership status <span class="req">(required)</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="status" value="Joining (New Member)" required /> Joining (New Member)</label>
+            <label class="choice"><input type="radio" name="status" value="Renewing Membership" /> Renewing Membership</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="comments">Any questions, comments, or concerns?</label>
+          <textarea id="comments" name="comments"></textarea>
+        </div>
+        <button class="btn btn--green" type="submit">Send</button>
+        <p class="form-error" data-form-error hidden>
+          Sorry, something went wrong sending the form. Please try again, or email us at
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-membership-form]');
+  const error = document.querySelector<HTMLElement>('[data-form-error]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (error) error.hidden = true;
+    if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+    try {
+      if (!form.action || form.getAttribute('action') === '') throw new Error('Form not set up');
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('Request failed');
+      window.location.href = '/join-us/thanks/';
+    } catch {
+      if (error) error.hidden = false;
+      if (button) { button.disabled = false; button.textContent = 'Send'; }
+    }
+  });
+</script>
+
+<style>
+  .form-error { margin: 0; color: #9b2c2c; }
+  .form-error[hidden] { display: none; }
+  .join-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 860px) { .join-grid { grid-template-columns: 1fr; } }
+  .perks ul { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 1rem; }
+  .perks li { display: flex; gap: 0.85rem; align-items: flex-start; font-size: 1.05rem; }
+  .note { color: var(--muted); font-size: 0.95rem; padding: 1rem 1.1rem; background: var(--sand); border-radius: var(--radius-sm); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  .form .btn { justify-self: start; padding-inline: 2.25rem; }
+</style>
