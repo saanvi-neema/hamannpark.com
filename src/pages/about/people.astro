@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { people } from '../../data/people';
+
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 ---
 
 <Base title="People" description="Meet the Hamann Park Neighborhood Association coordinators.">
@@ -15,7 +17,9 @@ import { people } from '../../data/people';
       <ul class="people">
         {people.map((p) => (
           <li class:list={['person', { 'has-photo': p.photo }]}>
-            {p.photo && <img src={p.photo} alt={`Photo of ${p.name}`} loading="lazy" />}
+            {p.photo
+              ? <img src={p.photo} alt={`Photo of ${p.name}`} loading="lazy" />
+              : <span class="initials" aria-hidden="true">{initials(p.name)}</span>}
             <div>
               <h3>{p.name}</h3>
               <p>{p.role}</p>
@@ -51,10 +55,19 @@ import { people } from '../../data/people';
     min-height: 92px;
     padding: 1rem 1.25rem;
     border: 1px solid var(--line);
-    border-left: 4px solid var(--green);
     border-radius: 6px;
   }
-  .person img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .person img, .initials { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; }
+  .person img { object-fit: cover; }
+  .initials {
+    display: grid;
+    place-items: center;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-family: var(--serif);
+    font-weight: 650;
+    font-size: 1.3rem;
+  }
   .person h3 { font-size: 1.15rem; margin: 0 0 0.1rem; }
   .person p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 </style>
